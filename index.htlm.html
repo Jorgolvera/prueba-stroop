@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba de Stroop</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            padding: 20px;
+        }
+
+        /* ── Pantalla de inicio ── */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .intro-card {
+            background: #1a1a2e;
+            border-radius: 24px;
+            padding: 50px 40px;
+            text-align: center;
+            border: 1px solid #2a2a4a;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .intro-card .logo {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+
+        .intro-card h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .intro-card h2 {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .instructions {
+            background: #12121f;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: left;
+            border: 1px solid #2a2a4a;
+        }
+
+        .instructions h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #ffd93d;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            color: #bbb;
+            font-size: 0.95rem;
+        }
+
+        .instructions li strong {
+            color: #ff6b6b;
+        }
+
+        .example-box {
+            background: #0f0f1a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .example-box .example-label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .example-word {
+            font-size: 3rem;
+            font-weight: 900;
+        }
+
+        .example-note {
+            font-size: 0.85rem;
+            color: #6bcb77;
+            margin-top: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 16px 50px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #6bcb77, #4d96ff);
+            color: #fff;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+            color: #fff;
+        }
+
+        /* ── Pantalla de cuenta regresiva ── */
+        .countdown-card {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 60vh;
+        }
+
+        .countdown-number {
+            font-size: 8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6bcb77, #4d96ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse 1s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        /* ── Pantalla del juego ── */
+        .game-card {
+            background: #1a1a2e;
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            border: 1px solid #2a2a4a;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: #12121f;
+            border-radius: 12px;
+            padding: 12px 20px;
+            border: 1px solid #2a2a4a;
+        }
+
+        .stat-box .stat-label {
+            font-size: 0.7rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-box .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ffd93d;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: #12121f;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #6bcb77, #4d96ff);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .stimulus-area {
+            min-height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .stimulus-word {
+            font-size: 4.5rem;
+            font-weight: 900;
+            text-shadow: 0 0 40px rgba(255,255,255,0.1);
+            transition: transform 0.15s ease;
+        }
+
+        .stimulus-word.show {
+            animation: popIn 0.2s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .instruction-text {
+            font-size: 1rem;
+            color: #888;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .color-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .color-btn {
+            padding: 18px 10px;
+            border: 3px solid transparent;
+            border-radius: 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #12121f;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .color-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .color-btn:active {
+            transform: translateY(0);
+        }
+
+        .color-btn.correct {
+            border-color: #6bcb77;
+            box-shadow: 0 0 20px rgba(107, 203, 119, 0.4);
+            animation: correctFlash 0.5s ease;
+        }
+
+        .color-btn.wrong {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.4);
+            animation: wrongShake 0.5s ease;
+        }
+
+        @keyframes correctFlash {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .color-btn[data-color="rojo"] { border-bottom: 3px solid #ff4444; }
+        .color-btn[data-color="azul"] { border-bottom: 3px solid #4488ff; }
+        .color-btn[data-color="verde"] { border-bottom: 3px solid #44cc44; }
+        .color-btn[data-color="amarillo"] { border-bottom: 3px solid #ffdd44; }
+
+        .color-btn[data-color="rojo"]:hover { background: rgba(255, 68, 68, 0.15); }
+        .color-btn[data-color="azul"]:hover { background: rgba(68, 136, 255, 0.15); }
+        .color-btn[data-color="verde"]:hover { background: rgba(68, 204, 68, 0.15); }
+        .color-btn[data-color="amarillo"]:hover { background: rgba(255, 221, 68, 0.15); }
+
+        .feedback-message {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .feedback-message.show {
+            opacity: 1;
+        }
+
+        .feedback-message.success {
+            background: rgba(107, 203, 119, 0.9);
+            color: #fff;
+        }
+
+        .feedback-message.error {
+            background: rgba(255, 107, 107, 0.9);
+            color: #fff;
+        }
+
+        /* ── Pantalla de resultados ── */
+        .results-card {
+            background: #1a1a2e;
+            border-radius: 24px;
+            padding: 50px 40px;
+            text-align: center;
+            border: 1px solid #2a2a4a;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .results-card h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .results-subtitle {
+            color: #888;
+            margin-bottom: 35px;
+            font-size: 0.95rem;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .result-item {
+            background: #12121f;
+            border-radius: 16px;
+            padding: 25px 15px;
+            border: 1px solid #2a2a4a;
+        }
+
+        .result-item .result-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .result-item .result-value {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #ffd93d;
+        }
+
+        .result-item .result-label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .result-item.highlight {
+            border-color: #6bcb77;
+            background: rgba(107, 203, 119, 0.05);
+        }
+
+        .result-item.highlight .result-value {
+            color: #6bcb77;
+        }
+
+        .performance-bar {
+            background: #12121f;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #2a2a4a;
+        }
+
+        .performance-bar .perf-label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .perf-track {
+            width: 100%;
+            height: 12px;
+            background: #0f0f1a;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .perf-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 1s ease;
+        }
+
+        .perf-fill.excellent { background: linear-gradient(90deg, #6bcb77, #4d96ff); }
+        .perf-fill.good { background: linear-gradient(90deg, #ffd93d, #6bcb77); }
+        .perf-fill.average { background: linear-gradient(90deg, #ff9f43, #ffd93d); }
+        .perf-fill.poor { background: linear-gradient(90deg, #ff6b6b, #ff9f43); }
+
+        .perf-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .reaction-times-table {
+            background: #12121f;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #2a2a4a;
+            text-align: left;
+        }
+
+        .reaction-times-table h4 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #ffd93d;
+        }
+
+        .rt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #1a1a2e;
+            font-size: 0.9rem;
+        }
+
+        .rt-row:last-child {
+            border-bottom: none;
+        }
+
+        .rt-condition {
+            color: #bbb;
+        }
+
+        .rt-value {
+            font-weight: 700;
+        }
+
+        .rt-value.congruent { color: #6bcb77; }
+        .rt-value.incongruent { color: #ff6b6b; }
+
+        .stroop-effect-box {
+            background: #12121f;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #2a2a4a;
+            text-align: center;
+        }
+
+        .stroop-effect-box h4 {
+            color: #ffd93d;
+            margin-bottom: 8px;
+        }
+
+        .stroop-effect-box p {
+            color: #888;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .stroop-effect-box .effect-value {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #ff6b6b;
+            margin: 10px 0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 12px 30px;
+            font-size: 0.9rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #4d96ff;
+            color: #4d96ff;
+        }
+
+        .btn-outline:hover {
+            background: rgba(77, 150, 255, 0.1);
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            .intro-card, .game-card, .results-card {
+                padding: 30px 20px;
+            }
+
+            .intro-card h1 {
+                font-size: 1.8rem;
+            }
+
+            .stimulus-word {
+                font-size: 3rem;
+            }
+
+            .color-buttons {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+
+            .results-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .countdown-number {
+                font-size: 5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- ═══ PANTALLA DE INICIO ═══ -->
+        <div id="screen-intro" class="screen active">
+            <div class="intro-card">
+                <div class="logo">🧠</div>
+                <h1>Prueba de Stroop</h1>
+                <h2>Evaluación de atención selectiva y control inhibitorio</h2>
+
+                <div class="instructions">
+                    <h3>📋 Instrucciones</h3>
+                    <ol>
+                        <li>Aparecerá una <strong>palabra de un color</strong> escrita en un color de tinta diferente.</li>
+                        <li>Tu tarea es <strong>seleccionar el color de la tinta</strong> (NO lo que dice la palabra).</li>
+                        <li>Responde lo <strong>más rápido y preciso</strong> posible.</li>
+                        <li>La prueba consta de <strong>20 ensayos</strong> (10 congruentes + 10 incongruentes).</li>
+                    </ol>
+
+                    <div class="example-box">
+                        <div class="example-label">Ejemplo</div>
+                        <div class="example-word" style="color: #4488ff;">ROJO</div>
+                        <div class="example-note">↑ La palabra dice "ROJO", pero la tinta es AZUL → Pulsa AZUL</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-start" onclick="startCountdown()">Comenzar Prueba</button>
+            </div>
+        </div>
+
+        <!-- ═══ CUENTA REGRESIVA ═══ -->
+        <div id="screen-countdown" class="screen">
+            <div class="countdown-card">
+                <div class="countdown-number" id="countdown-number">3</div>
+            </div>
+        </div>
+
+        <!-- ═══ PANTALLA DE JUEGO ═══ -->
+        <div id="screen-game" class="screen">
+            <div class="game-card">
+                <div class="game-header">
+                    <div class="stat-box">
+                        <div class="stat-label">Ensayo</div>
+                        <div class="stat-value" id="trial-count">1 / 20</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Aciertos</div>
+                        <div class="stat-value" id="score-display">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Tiempo</div>
+                        <div class="stat-value" id="timer-display">0.0s</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+                </div>
+
+                <div class="stimulus-area">
+                    <div class="stimulus-word" id="stimulus-word"></div>
+                </div>
+
+                <div class="instruction-text">¿De qué color está escrita la palabra?</div>
+
+                <div class="color-buttons" id="color-buttons">
+                    <button class="color-btn" data-color="rojo" onclick="handleAnswer('rojo')">🔴 Rojo</button>
+                    <button class="color-btn" data-color="azul" onclick="handleAnswer('azul')">🔵 Azul</button>
+                    <button class="color-btn" data-color="verde" onclick="handleAnswer('verde')">🟢 Verde</button>
+                    <button class="color-btn" data-color="amarillo" onclick="handleAnswer('amarillo')">🟡 Amarillo</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ PANTALLA DE RESULTADOS ═══ -->
+        <div id="screen-results" class="screen">
+            <div class="results-card">
+                <h1>📊 Resultados</h1>
+                <p class="results-subtitle">Aquí tienes tu rendimiento en la prueba de Stroop</p>
+
+                <div class="results-grid">
+                    <div class="result-item">
+                        <div class="result-icon">✅</div>
+                        <div class="result-value" id="res-accuracy">0%</div>
+                        <div class="result-label">Precisión</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-icon">⚡</div>
+                        <div class="result-value" id="res-avg-time">0ms</div>
+                        <div class="result-label">Tiempo Promedio</div>
+                    </div>
+                    <div class="result-item highlight">
+                        <div class="result-icon">✅</div>
+                        <div class="result-value" id="res-correct">0</div>
+                        <div class="result-label">Respuestas Correctas</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-icon">❌</div>
+                        <div class="result-value" id="res-errors">0</div>
+                        <div class="result-label">Errores</div>
+                    </div>
+                </div>
+
+                <div class="performance-bar">
+                    <div class="perf-label">Rendimiento General</div>
+                    <div class="perf-track">
+                        <div class="perf-fill" id="perf-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="perf-text" id="perf-text"></div>
+                </div>
+
+                <div class="reaction-times-table">
+                    <h4>⏱️ Tiempos de Reacción por Condición</h4>
+                    <div class="rt-row">
+                        <span class="rt-condition">🟢 Congruentes</span>
+                        <span class="rt-value congruent" id="res-congruent">—</span>
+                    </div>
+                    <div class="rt-row">
+                        <span class="rt-condition">🔴 Incongruentes</span>
+                        <span class="rt-value incongruent" id="res-incongruent">—</span>
+                    </div>
+                </div>
+
+                <div class="stroop-effect-box">
+                    <h4>🧪 Efecto Stroop</h4>
+                    <div class="effect-value" id="stroop-effect">—</div>
+                    <p>Diferencia entre el tiempo de reacción en ensayos incongruentes vs. congruentes. Un valor mayor indica un mayor efecto de interferencia.</p>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-restart btn-small" onclick="restartGame()">🔄 Repetir Prueba</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Feedback flotante -->
+    <div class="feedback-message" id="feedback-msg"></div>
+
+    <script>
+        // ═══════════════════════════════════════
+        //  CONFIGURACIÓN
+        // ═══════════════════════════════════════
+        const COLORS = {
+            rojo:    { hex: '#ff4444', label: 'Rojo' },
+            azul:    { hex: '#4488ff', label: 'Azul' },
+            verde:   { hex: '#44cc44', label: 'Verde' },
+            amarillo:{ hex: '#ffdd44', label: 'Amarillo' }
+        };
+
+        const COLOR_NAMES = Object.keys(COLORS);
+        const TOTAL_TRIALS = 20;
+        const CONGRUENT_TRIALS = 10;
+        const INCONGRUENT_TRIALS = 10;
+
+        // ═══════════════════════════════════════
+        //  ESTADO DEL JUEGO
+        // ═══════════════════════════════════════
+        let trials = [];
+        let currentTrial = 0;
+        let score = 0;
+        let reactionTimes = [];
+        let stimulusStart = 0;
+        let timerInterval = null;
+        let gameStartTime = null;
+        let canAnswer = false;
+
+        // ═══════════════════════════════════════
+        //  GENERACIÓN DE ENSAYOS
+        // ═══════════════════════════════════════
+        function generateTrials() {
+            trials = [];
+
+            // Ensayos congruentes: la palabra y el color coinciden
+            for (let i = 0; i < CONGRUENT_TRIALS; i++) {
+                const color = COLOR_NAMES[Math.floor(Math.random() * COLOR_NAMES.length)];
+                trials.push({
+                    word: color,
+                    inkColor: color,
+                    type: 'congruent'
+                });
+            }
+
+            // Ensayos incongruentes: la palabra y el color NO coinciden
+            for (let i = 0; i < INCONGRUENT_TRIALS; i++) {
+                const word = COLOR_NAMES[Math.floor(Math.random() * COLOR_NAMES.length)];
+                let inkColor;
+                do {
+                    inkColor = COLOR_NAMES[Math.floor(Math.random() * COLOR_NAMES.length)];
+                } while (inkColor === word);
+
+                trials.push({
+                    word: word,
+                    inkColor: inkColor,
+                    type: 'incongruent'
+                });
+            }
+
+            // Mezclar (shuffle Fisher-Yates)
+            for (let i = trials.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [trials[i], trials[j]] = [trials[j], trials[i]];
+            }
+        }
+
+        // ═══════════════════════════════════════
+        //  NAVEGACIÓN DE PANTALLAS
+        // ═══════════════════════════════════════
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // ═══════════════════════════════════════
+        //  CUENTA REGRESIVA
+        // ═══════════════════════════════════════
+        function startCountdown() {
+            generateTrials();
+            showScreen('screen-countdown');
+
+            let count = 3;
+            const countdownEl = document.getElementById('countdown-number');
+            countdownEl.textContent = count;
+
+            const interval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownEl.textContent = count;
+                } else {
+                    countdownEl.textContent = '¡YA!';
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        startGame();
+                    }, 500);
+                }
+            }, 1000);
+        }
+
+        // ═══════════════════════════════════════
+        //  INICIO DEL JUEGO
+        // ═══════════════════════════════════════
+        function startGame() {
+            currentTrial = 0;
+            score = 0;
+            reactionTimes = [];
+            gameStartTime = Date.now();
+
+            showScreen('screen-game');
+            updateUI();
+            presentStimulus();
+
+            // Timer global
+            timerInterval = setInterval(() => {
+                const elapsed = ((Date.now() - gameStartTime) / 1000).toFixed(1);
+                document.getElementById('timer-display').textContent = elapsed + 's';
+            }, 100);
+        }
+
+        // ═══════════════════════════════════════
+        //  PRESENTAR ESTÍMULO
+        // ═══════════════════════════════════════
+        function presentStimulus() {
+            if (currentTrial >= TOTAL_TRIALS) {
+                endGame();
+                return;
+            }
+
+            const trial = trials[currentTrial];
+            const wordEl = document.getElementById('stimulus-word');
+
+            // Primero ocultar
+            wordEl.classList.remove('show');
+            wordEl.textContent = '';
+            canAnswer = false;
+
+            // Deshabilitar botones brevemente
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.remove('correct', 'wrong');
+                btn.style.pointerEvents = 'none';
+            });
+
+            // Mostrar tras breve pausa (fijación)
+            setTimeout(() => {
+                wordEl.textContent = trial.word.toUpperCase();
+                wordEl.style.color = COLORS[trial.inkColor].hex;
+                wordEl.classList.add('show');
+                stimulusStart = Date.now();
+                canAnswer = true;
+
+                // Habilitar botones
+                document.querySelectorAll('.color-btn').forEach(btn => {
+                    btn.style.pointerEvents = 'auto';
+                });
+            }, 500);
+
+            updateUI();
+        }
+
+        // ═══════════════════════════════════════
+        //  MANEJAR RESPUESTA
+        // ═══════════════════════════════════════
+        function handleAnswer(selectedColor) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const trial = trials[currentTrial];
+            const reactionTime = Date.now() - stimulusStart;
+            const isCorrect = selectedColor === trial.inkColor;
+
+            // Registrar datos
+            reactionTimes.push({
+                type: trial.type,
+                correct: isCorrect,
+                time: reactionTime
+            });
+
+            if (isCorrect) score++;
+
+            // Feedback visual en botón
+            const buttons = document.querySelectorAll('.color-btn');
+            buttons.forEach(btn => {
+                btn.style.pointerEvents = 'none';
+                if (btn.dataset.color === selectedColor) {
+                    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+                }
+                // Mostrar cuál era la correcta si se equivocó
+                if (!isCorrect && btn.dataset.color === trial.inkColor) {
+                    setTimeout(() => btn.classList.add('correct'), 200);
+                }
+            });
+
+            // Feedback flotante
+            showFeedback(isCorrect);
+
+            // Siguiente ensayo
+            setTimeout(() => {
+                currentTrial++;
+                presentStimulus();
+            }, 800);
+        }
+
+        // ═══════════════════════════════════════
+        //  FEEDBACK VISUAL
+        // ═══════════════════════════════════════
+        function showFeedback(isCorrect) {
+            const msg = document.getElementById('feedback-msg');
+            msg.textContent = isCorrect ? '✓ Correcto' : '✗ Incorrecto';
+            msg.className = 'feedback-message show ' + (isCorrect ? 'success' : 'error');
+
+            setTimeout(() => {
+                msg.classList.remove('show');
+            }, 600);
+        }
+
+        // ═══════════════════════════════════════
+        //  ACTUALIZAR UI
+        // ═══════════════════════════════════════
+        function updateUI() {
+            document.getElementById('trial-count').textContent = `${currentTrial + 1} / ${TOTAL_TRIALS}`;
+            document.getElementById('score-display').textContent = score;
+            document.getElementById('progress-bar').style.width = `${(currentTrial / TOTAL_TRIALS) * 100}%`;
+        }
+
+        // ═══════════════════════════════════════
+        //  FIN DEL JUEGO
+        // ═══════════════════════════════════════
+        function endGame() {
+            clearInterval(timerInterval);
+
+            const correctAnswers = reactionTimes.filter(r => r.correct);
+            const errors = reactionTimes.filter(r => !r.correct);
+            const accuracy = ((score / TOTAL_TRIALS) * 100).toFixed(1);
+            const avgTime = correctAnswers.length > 0
+                ? Math.round(correctAnswers.reduce((sum, r) => sum + r.time, 0) / correctAnswers.length)
+                : 0;
+
+            // Tiempos por condición (solo correctos)
+            const congruentTimes = reactionTimes
+                .filter(r => r.type === 'congruent' && r.correct)
+                .map(r => r.time);
+            const incongruentTimes = reactionTimes
+                .filter(r => r.type === 'incongruent' && r.correct)
+                .map(r => r.time);
+
+            const avgCongruent = congruentTimes.length > 0
+                ? Math.round(congruentTimes.reduce((a, b) => a + b, 0) / congruentTimes.length)
+                : 0;
+            const avgIncongruent = incongruentTimes.length > 0
+                ? Math.round(incongruentTimes.reduce((a, b) => a + b, 0) / incongruentTimes.length)
+                : 0;
+
+            const stroopEffect = avgIncongruent - avgCongruent;
+
+            // Mostrar resultados
+            document.getElementById('res-accuracy').textContent = accuracy + '%';
+            document.getElementById('res-avg-time').textContent = avgTime + 'ms';
+            document.getElementById('res-correct').textContent = score;
+            document.getElementById('res-errors').textContent = TOTAL_TRIALS - score;
+
+            document.getElementById('res-congruent').textContent = avgCongruent > 0 ? avgCongruent + 'ms' : '—';
+            document.getElementById('res-incongruent').textContent = avgIncongruent > 0 ? avgIncongruent + 'ms' : '—';
+
+            if (stroopEffect > 0) {
+                document.getElementById('stroop-effect').textContent = '+' + stroopEffect + 'ms';
+            } else {
+                document.getElementById('stroop-effect').textContent = stroopEffect + 'ms';
+            }
+
+            // Barra de rendimiento
+            const perfScore = (parseFloat(accuracy) / 100) * 0.6 +
+                Math.max(0, (1200 - avgTime) / 1200) * 0.4;
+            const perfPercent = Math.round(perfScore * 100);
+            const perfFill = document.getElementById('perf-fill');
+            const perfText = document.getElementById('perf-text');
+
+            setTimeout(() => {
+                perfFill.style.width = perfPercent + '%';
+            }, 300);
+
+            if (perfPercent >= 80) {
+                perfFill.className = 'perf-fill excellent';
+                perfText.textContent = '🌟 Excelente';
+                perfText.style.color = '#6bcb77';
+            } else if (perfPercent >= 60) {
+                perfFill.className = 'perf-fill good';
+                perfText.textContent = '👍 Bueno';
+                perfText.style.color = '#ffd93d';
+            } else if (perfPercent >= 40) {
+                perfFill.className = 'perf-fill average';
+                perfText.textContent = '📊 Promedio';
+                perfText.style.color = '#ff9f43';
+            } else {
+                perfFill.className = 'perf-fill poor';
+                perfText.textContent = '💪 Sigue practicando';
+                perfText.style.color = '#ff6b6b';
+            }
+
+            showScreen('screen-results');
+        }
+
+        // ═══════════════════════════════════════
+        //  REINICIAR
+        // ═══════════════════════════════════════
+        function restartGame() {
+            showScreen('screen-intro');
+        }
+
+        // ═══════════════════════════════════════
+        //  ATAJOS DE TECLADO
+        // ═══════════════════════════════════════
+        document.addEventListener('keydown', (e) => {
+            if (!canAnswer) return;
+
+            const keyMap = {
+                '1': 'rojo', 'r': 'rojo',
+                '2': 'azul', 'b': 'azul',
+                '3': 'verde', 'g': 'verde',
+                '4': 'amarillo', 'y': 'amarillo'
+            };
+
+            const color = keyMap[e.key.toLowerCase()];
+            if (color) {
+                handleAnswer(color);
+            }
+        });
+    </script>
+</body>
+</html>
